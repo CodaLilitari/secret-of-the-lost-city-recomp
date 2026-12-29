@@ -17,6 +17,10 @@ mission and restores it in a new process. It also checks File → Exit
 and the window close button. This is a functional checkpoint. We have
 yet to complete every activity and the full mission.
 
+For independent native practice, open `play\game\E2CD.BAP` in OpenAtlasEngine.
+Keep the RES and `MBDATA.E2D` beside it. Opening the original ISO there
+also allows switching between Ages 9–12 and Secret of the Lost City.
+
 ## Build once
 
 Use Windows x64, PowerShell 7, Git, Python 3.12+ (tested on 3.13) and
