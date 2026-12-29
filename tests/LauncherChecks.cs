@@ -5,6 +5,7 @@ using System.Drawing;
 using System.IO;
 using System.Linq;
 using System.Reflection;
+using System.Runtime.InteropServices;
 using System.Threading;
 using System.Windows.Controls;
 using System.Windows.Threading;
@@ -153,6 +154,12 @@ internal class LauncherChecks {
     }
 
     static void CheckLens() {
+        var props = typeof(Lens).GetNestedType("Options", BindingFlags.NonPublic);
+        Assert(Marshal.SizeOf(props) == 45 &&
+               Marshal.OffsetOf(props, "opacity").ToInt32() == 36 &&
+               Marshal.OffsetOf(props, "visible").ToInt32() == 37 &&
+               Marshal.OffsetOf(props, "client").ToInt32() == 41,
+               "DWM_THUMBNAIL_PROPERTIES layout differs from dwmapi.h");
         var b = Lens.RegionFor(639, 479, 640, 480, 2);
         Assert(b.right == 640 && b.bottom == 480 && b.left == 460 && b.top == 390, "Bottom right");
         b = Lens.RegionFor(1, 1, 640, 480, 3);

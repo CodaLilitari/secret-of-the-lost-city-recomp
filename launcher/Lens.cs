@@ -14,7 +14,8 @@ internal sealed class Lens : Form {
         internal int left, top, right, bottom;
         internal Box(int x, int y, int w, int h) { left=x; top=y; right=x+w; bottom=y+h; }
     }
-    [StructLayout(LayoutKind.Sequential)]
+    // dwmapi.h packs DWM_THUMBNAIL_PROPERTIES on byte boundaries.
+    [StructLayout(LayoutKind.Sequential, Pack = 1)]
     struct Options {
         public uint flags;
         public Box dest, src;

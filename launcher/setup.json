@@ -7,8 +7,8 @@
   "firmware": [],
   "auto_update": false,
   "package": {
-    "url": "https://github.com/CodaLilitari/secret-of-the-lost-city-recomp/releases/download/v0.1.0/LostCity-Windows-x64.zip",
-    "sha256": "aa38e28ebc5b9a9938d44fe0cd095cce6bc2da02533ff27fcd75f53b46fb08f0",
+    "url": "https://github.com/CodaLilitari/secret-of-the-lost-city-recomp/releases/download/v0.1.1/LostCity-Windows-x64.zip",
+    "sha256": "7124e178c3feea5dc362a5a13fdddd8d12371d3affe655e798a3f8ed8b2134f7",
     "extract": "all"
   },
   "input": {

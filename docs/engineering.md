@@ -101,6 +101,20 @@ through the menu. All 192 submitted PCM buffers returned. There were
 zero dispatch misses or unimplemented API hits. The automated test
 covers activity entry and save/restore separately from these play checks.
 
+## Disc Edition v0.1.1
+
+The reading lens passes a packed `DWM_THUMBNAIL_PROPERTIES` structure to
+Windows. The SDK puts the one-byte opacity at offset 36, followed by two
+four-byte flags at 37 and 41. The first release aligned the flags at 40
+and 44. The launcher now uses the SDK's 45-byte layout. The launcher test
+checks these offsets as well as the crop and placement calculations.
+
+A native SDK probe and the packaged .NET launcher agreed on the layout.
+Windows accepted registration, 2× and 3× updates and removal using two
+hidden test windows. This checks the calls without a visual assessment
+of the overlay during play. The previous library passed verification.
+Only the version field changed inside the embedded setup archive.
+
 ## Disc Edition v0.1.0
 
 The [offline launcher](launcher.md) verifies the whole ISO, stages the

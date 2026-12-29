@@ -1,9 +1,13 @@
 # Secret of the Lost City · Disc Edition
 
+**Already set up v0.1.0?** Extract the new ZIP into its own folder and
+open the new launcher. It uses your existing installation, settings and
+saves. If you use a custom library, keep the same `--library` argument.
+
 ## First launch
 
-1. Get the [Windows x64 ZIP](https://github.com/CodaLilitari/secret-of-the-lost-city-recomp/releases/download/v0.1.0/LostCity-Windows-x64.zip) and
-   [checksum](https://github.com/CodaLilitari/secret-of-the-lost-city-recomp/releases/download/v0.1.0/SHA256SUMS.txt).
+1. Get the [Windows x64 ZIP](https://github.com/CodaLilitari/secret-of-the-lost-city-recomp/releases/download/v0.1.1/LostCity-Windows-x64.zip) and
+   [checksum](https://github.com/CodaLilitari/secret-of-the-lost-city-recomp/releases/download/v0.1.1/SHA256SUMS.txt).
    Extract the entire ZIP, including the `Notices` folder.
 2. Open `LostCity.exe` on Windows 10 or 11 x64 with .NET Framework 4.8.
    Drop your **1997 English MB9_12CD ISO** on the window or choose **Browse**.
@@ -20,7 +24,7 @@ unsigned preview. Verify the ZIP before running it.
 
 | File | Expected SHA-256 |
 | --- | --- |
-| `LostCity-Windows-x64.zip` | `aa38e28ebc5b9a9938d44fe0cd095cce6bc2da02533ff27fcd75f53b46fb08f0` |
+| `LostCity-Windows-x64.zip` | `7124e178c3feea5dc362a5a13fdddd8d12371d3affe655e798a3f8ed8b2134f7` |
 | Your 644,298,752-byte ISO | `34ae7f36a687d1c682c8b239961a39d9d1987068fdb0b7ea17509dade0acbbe6` |
 
 ```powershell

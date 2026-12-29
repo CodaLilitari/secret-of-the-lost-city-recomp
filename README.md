@@ -2,7 +2,7 @@
 
 Play the **English 1.3c Windows 3.1** game on a modern Windows PC. Explore the city, solve a Creature Creator puzzle and save your mission for later.
 
-**[Download for Windows x64](https://github.com/CodaLilitari/secret-of-the-lost-city-recomp/releases/download/v0.1.0/LostCity-Windows-x64.zip)** · [Release notes](https://github.com/CodaLilitari/secret-of-the-lost-city-recomp/releases/tag/v0.1.0) · [SHA-256](https://github.com/CodaLilitari/secret-of-the-lost-city-recomp/releases/download/v0.1.0/SHA256SUMS.txt) · [Setup guide](docs/launcher.md)
+**[Download for Windows x64](https://github.com/CodaLilitari/secret-of-the-lost-city-recomp/releases/download/v0.1.1/LostCity-Windows-x64.zip)** · [Release notes](https://github.com/CodaLilitari/secret-of-the-lost-city-recomp/releases/tag/v0.1.1) · [SHA-256](https://github.com/CodaLilitari/secret-of-the-lost-city-recomp/releases/download/v0.1.1/SHA256SUMS.txt) · [Setup guide](docs/launcher.md)
 
 | The city map · Original | Creature Creator · Shadow lift |
 | --- | --- |

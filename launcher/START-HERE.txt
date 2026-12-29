@@ -1,4 +1,4 @@
-Secret of the Lost City   /   Windows x64   /   v0.1.0
+Secret of the Lost City   /   Windows x64   /   v0.1.1
 English MB9_12CD compilation, 1997. Independent preservation preview.
 
 1. Extract the ZIP to a local folder on Windows 10 or 11 x64.

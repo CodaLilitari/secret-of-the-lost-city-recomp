@@ -55,6 +55,15 @@ class LauncherTests(unittest.TestCase):
                          f"v{BOOK['version']}/{BOOK['slug']}-Windows-x64.zip")
         self.assertRegex(setup["package"]["sha256"], r"^[a-f0-9]{64}$")
 
+    def test_download_links_and_checksum(self):
+        package = json.loads((APP / "setup.json").read_bytes())["package"]
+        guide = (ROOT / "docs" / "launcher.md").read_text(encoding="utf-8")
+        readme = (ROOT / "README.md").read_text(encoding="utf-8")
+        for page in (guide, readme):
+            self.assertIn(f"]({package['url']})", page)
+        name = package["url"].rsplit("/", 1)[1]
+        self.assertIn(f"| `{name}` | `{package['sha256']}` |", guide.splitlines())
+
     def test_edition_and_build_inputs(self):
         listing = (APP / "project-files.txt").read_text(encoding="ascii").splitlines()
         self.assertGreater(len(listing), 5)

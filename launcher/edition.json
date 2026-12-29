@@ -14,7 +14,7 @@
   "disc": "MB9_12CD",
   "size": 644298752,
   "sha256": "34ae7f36a687d1c682c8b239961a39d9d1987068fdb0b7ea17509dade0acbbe6",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "kind": "ISO",
   "scene": "DaSceneWindow",
   "pin": "a21419f672449b719a658c2edcc6c2bac198eaab",
