@@ -1,0 +1,16 @@
+config/ordinals.json
+config/purge.json
+config/seeds.json
+edition.json
+src/compat.c
+src/lostcity.c
+src/win16/dib.c
+src/win16/heap16.c
+src/win16/mmio.c
+src/win16/riff.h
+src/win16/school_picture.h
+src/win16/school_sound.h
+src/win16/surface.h
+src/win16/wave.c
+src/win16/window.c
+tools/build.py

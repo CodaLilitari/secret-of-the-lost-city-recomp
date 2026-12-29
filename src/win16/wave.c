@@ -1,5 +1,6 @@
 /* ATSND4 mixes to one PCM device. Keep native WAVEHDRs alive until the
    driver finishes, then deliver completions on the guest thread only. */
+#include "school_sound.h"
 extern uint16_t recomp_call_guest(uint16_t, uint16_t, const uint16_t *, int);
 extern HWND recomp_real_hwnd(uint16_t);
 typedef struct E2WaveBlock {
@@ -12,6 +13,7 @@ typedef struct E2WaveBlock {
 static struct {
     HWAVEOUT device;
     WAVEFORMATEX format;
+    SchoolMix mix;
     uint32_t callback, context, mode, volume;
     E2WaveBlock *head, *tail;
     unsigned writes, completed, retired;
@@ -83,6 +85,7 @@ void MMSYSTEM_WAVEOUTOPEN(CPU *cpu) {
         rc=waveOutOpen(&e2_wave.device,WAVE_MAPPER,&w,0,0,CALLBACK_NULL);
         if (!rc) {
             e2_wave.format=w;
+            e2_wave.mix=(SchoolMix){school_mode(),{0,0},w.nChannels,w.nSamplesPerSec,w.wBitsPerSample};
             e2_wave.mode=flags&CALLBACK_TYPEMASK;
             e2_wave.context=a32(cpu,4);
             e2_wave.callback=a32(cpu,8);
@@ -149,6 +152,13 @@ static MMRESULT e2_wave_submit(CPU *cpu, uint32_t ptr) {
     b->guest=ptr;
     b->native.lpData=(LPSTR)b->samples;
     b->native.dwBufferLength=n;
+    /* Process a private block at its original level before applying local
+       volume or test muting. No change to the guest's source or queue. */
+    if (e2_wave.mix.mode) {
+        memcpy(b->samples,src,n);
+        school_report(&e2_wave.mix,school_pcm(&e2_wave.mix,b->samples,n));
+        src=b->samples;
+    }
     int signal=e2_copy_pcm(b->samples,src,n);
     MMRESULT rc=waveOutPrepareHeader(e2_wave.device,&b->native,sizeof(WAVEHDR));
     if (!rc) {

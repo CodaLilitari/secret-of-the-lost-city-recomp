@@ -305,15 +305,17 @@
  void GDI_STRETCHDIBITS(CPU *cpu) {
      uint16_t g = b_a16(cpu, 30);
      int xd = (int16_t)b_a16(cpu, 28), yd = (int16_t)b_a16(cpu, 26);
-@@ -3216,6 +3302,7 @@
+@@ -3216,6 +3302,9 @@
          BITMAPINFO *rgb = recomp_pal_colors_bmi(bi);
          if (rgb) { free(bi); bi = rgb; usage = DIB_RGB_COLORS; }
      }
++    if (bits && g_screen_hwnd && !wing_is_dc(g) && WindowFromDC(get_hdc(g)) == g_screen_hwnd)
++        e2_light(bi, usage);
 +    e2_surface(bi, bits, usage);
      if (getenv("RECOMP_LOG_DIB")) { static int k; if (k++ < 60)
          fprintf(stderr, "[dib] StretchDIBits hdc=%u %dx%d->(%d,%d %dx%d) src(%d,%d) bpp=%d usage=%u rop=%08lX\n",
                  g, ws, hs, xd, yd, wd, hd, xs, ys, bi ? bi->bmiHeader.biBitCount : 0, usage, (unsigned long)rop); }
-@@ -3759,3 +3846,5 @@
+@@ -3759,3 +3848,5 @@
  /* The x87 emulator's control entry (function in BX). The lifted code computes
     on the host's FPU: there is nothing to set up, reset or take down. */
  void WIN87EM___FPMATH(CPU *cpu) { cpu->ax = 0; b_ret(cpu, 0); }

@@ -1,0 +1,29 @@
+Secret of the Lost City   /   Windows x64   /   v0.1.0
+English MB9_12CD compilation, 1997. Independent preservation preview.
+
+1. Extract the ZIP to a local folder on Windows 10 or 11 x64.
+   Keep the Notices folder. This launcher uses .NET Framework 4.8.
+2. Open LostCity.exe and choose your MB9_12CD ISO on a fixed drive.
+   Allow 1 GiB free during setup. Choose Set up and play.
+   Setup builds the player locally. No mount or downloads are needed.
+3. Next time, choose Play. Keep the ISO for future rebuilds.
+
+Sign in and choose a building on the map. In Creature Creator select
+one feature in each row, click the tube, then click an empty square.
+Choose Done when every square is full.
+
+Use Save Mission before quitting. Sign in with the same name and
+choose Restore Mission next time. A full mission is unverified.
+
+Original keeps the original picture and game audio. Enhanced lifts
+shadows, selects Clear speech and enables the 2x Shift reading lens.
+You can choose Night audio or a 3x lens independently. Native pixels
+disables Windows scaling. Save backups are a separate option.
+
+Use Library to verify files, back up or restore. When updating, keep
+%LOCALAPPDATA%\CodaLilitari\LostCity. The local game and saves live there.
+
+ISO size in bytes  644298752
+SHA-256  34ae7f36a687d1c682c8b239961a39d9d1987068fdb0b7ea17509dade0acbbe6
+https://github.com/CodaLilitari/secret-of-the-lost-city-recomp
+The launcher includes tools, no disc contents. Keep the built player private.

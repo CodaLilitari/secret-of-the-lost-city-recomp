@@ -100,3 +100,58 @@ The same process entered Positron Splash and Number Hunt and exited
 through the menu. All 192 submitted PCM buffers returned. There were
 zero dispatch misses or unimplemented API hits. The automated test
 covers activity entry and save/restore separately from these play checks.
+
+## Disc Edition v0.1.0
+
+The [offline launcher](launcher.md) verifies the whole ISO, stages the
+pinned compiler and translated runtime in the library and builds in a
+fresh directory. It records SHA-256 for every immutable player file.
+The expected file list lives in [the launcher edition](../launcher/edition.json).
+Verification rejects a missing record as well as a changed file. A new
+installation becomes active only after checking the player and copying
+recognized save files. The prior version stays available in the library.
+
+The packaged compiler is LLVM-MinGW. The offline translator uses the
+pinned Capstone 5.0.9 wheel. The standalone developer build still uses
+the versions in [requirements.txt](../requirements.txt). The Windows
+checks run against the player produced by each path.
+
+### Display and audio
+
+Lost City draws a 640 × 480 indexed picture. The [color
+filter](../src/win16/school_picture.h) transforms a temporary copy of
+the visible palette. The original color table and index values remain
+available to the game. The release test observed a 256-entry palette.
+
+The [wave output adapter](../src/win16/wave.c) keeps PCM data in a private
+buffer until Windows returns it. Clear speech and Night operate on that
+copy before volume scaling. The release test observed sample changes
+at 11,025 Hz, unsigned 8-bit mono. It also checked buffer returns and
+the restored mission status in a fresh process.
+
+Clear speech applies a mild presence boost with a soft limit. Night
+reduces loud peaks more than quiet passages. Both preserve frame count,
+channel count and sample rate. The filters apply to the combined game
+mix. They do not isolate dialogue. Tests run with playback muted.
+
+See [repeating the release checks](launcher.md#repeating-the-release-checks)
+for the optional preset checks and game-owned bitmap export. The gameplay
+screenshots in the README preserve the game's original pixel indices.
+The map and Positron Splash use the original palette. Creature Creator
+and Maze Craze show shadow lift. The launcher examples are offscreen renders from the packaged WPF application.
+
+### Release player check
+
+The offline ZIP built the 38,505-entry player. Changing the operator
+and difficulty, saving and then starting a new process produced matching
+restored status hashes (`3A426A6D`). In the preset check, all 39 buffers
+in the first run and all 16 in the second returned.
+
+A separate session on this build scored 600 in Creature Creator with
+one, two, one and one feature changes. In Maze Craze, the target range
+was 12 through 18 and the five accepted sums were 12, 14, 13, 13 and 18.
+Both rounds reached the city callback after scoring. The session returned
+all 152 audio buffers, reported zero unimplemented API calls and exited
+with code zero.
+
+![Number Hunt room with platforms and ladders](number-hunt.png)

@@ -54,7 +54,13 @@ def main():
     parser.add_argument("build")
     parser.add_argument("--clang", default="clang")
     parser.add_argument("--allow-no-audio-device", action="store_true")
+    parser.add_argument("--check-presets", action="store_true",
+                        help="Require shadow lift and both audio filters on real game data")
+    parser.add_argument("--screenshots", action="store_true",
+                        help="Keep sample game bitmaps from the test player in the checks directory")
     args = parser.parse_args()
+    if args.check_presets and args.allow_no_audio_device:
+        parser.error("--check-presets needs an audio device")
     out = fixed_path(args.build)
     require(not any((p / ".git").exists() for p in (out, *out.parents)), "Use an external build")
     report = json.loads((out / "build.json").read_bytes())
@@ -88,6 +94,15 @@ def main():
             print("Testing", label, flush=True)
             env = dict(child_env(), E2_CLICK="1", E2_SCRIPT=actions, RECOMP_STUB_HITS="1",
                        RECOMP_DISPATCH_STRICT="1")
+            env = {k: v for k, v in env.items() if not k.upper().startswith("SCHOOL_")}
+            mix = "speech" if label == "save" else "night"
+            if args.check_presets:
+                env.update(SCHOOL_SOUND=mix, SCHOOL_COLOR="light")
+            if args.screenshots:
+                folder_out = checks / label
+                folder_out.mkdir()
+                env.update(E2_CAPTURE_DIR=str(folder_out),
+                           E2_FRAMES="11,14,15,16,19,20,22,27,30,35,38,42,45,47,50")
             log = checks / (label + ".log")
             with log.open("xb") as stream:
                 result = subprocess.run([sandbox / "driver.exe", str(ms)], cwd=sandbox, env=env,
@@ -96,6 +111,14 @@ def main():
             data = log.read_bytes()
             evidence[label] = validate(data.decode("utf-8","replace"), label=="save",
                                        args.allow_no_audio_device)
+            if args.check_presets:
+                require(b"[picture] shadow lift on 256 palette entries" in data and
+                        f"[mix] {mix} applied to ".encode() in data, f"Missing presentation check in {log}")
+                evidence[label]["mix"] = mix
+            else:
+                require(b"[mix]" not in data and b"[picture]" not in data, "Unexpected presentation filter")
+            if args.screenshots:
+                require(any(folder_out.glob("*-guest.bmp")), f"No game bitmaps for {label}")
             if label == "save":
                 profile = sandbox / "game/TESTER99.dat"
                 require(profile.is_file() and b"Save=" in profile.read_bytes(), "Missing save")

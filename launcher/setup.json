@@ -1,0 +1,55 @@
+{
+  "platform": "Windows x64",
+  "requires": [
+    ".NET Framework 4.8"
+  ],
+  "setup_free_bytes": 1073741824,
+  "firmware": [],
+  "auto_update": false,
+  "package": {
+    "url": "https://github.com/CodaLilitari/secret-of-the-lost-city-recomp/releases/download/v0.1.0/LostCity-Windows-x64.zip",
+    "sha256": "aa38e28ebc5b9a9938d44fe0cd095cce6bc2da02533ff27fcd75f53b46fb08f0",
+    "extract": "all"
+  },
+  "input": {
+    "placeholder": "{disc}",
+    "type": "ISO",
+    "edition": "MB9_12CD Episode 2  ·  English 1.3c",
+    "sector_bytes": 2048,
+    "size": 644298752,
+    "sha1": "00d9c9297338a30085a8365d8560b16ab0f7897e",
+    "crc32": "2593ce7b",
+    "sha256": "34ae7f36a687d1c682c8b239961a39d9d1987068fdb0b7ea17509dade0acbbe6"
+  },
+  "commands": {
+    "install": [
+      "LostCity.exe",
+      "--install",
+      "{disc}"
+    ],
+    "verify": [
+      "LostCity.exe",
+      "--verify"
+    ],
+    "play": [
+      "LostCity.exe",
+      "--play"
+    ],
+    "backup": [
+      "LostCity.exe",
+      "--backup"
+    ]
+  },
+  "library": {
+    "base": "%LOCALAPPDATA%",
+    "override_before_command": [
+      "--library",
+      "{base}"
+    ],
+    "directory": "CodaLilitari/LostCity",
+    "version_pointer": "current.txt",
+    "settings": "preferences.json",
+    "saves": "versions/{version}/play/game",
+    "backups": "backups"
+  }
+}

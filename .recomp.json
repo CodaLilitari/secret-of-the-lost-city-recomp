@@ -10,7 +10,7 @@
     "size": 644298752
   },
   "project": "secret-of-the-lost-city-recomp",
-  "status": "in-progress",
+  "status": "released",
   "targets": [
     "Windows"
   ],
@@ -22,5 +22,29 @@
       "link": "https://github.com/CodaLilitari"
     }
   ],
-  "notes": "Verified all four activity entrances, a completed Creature Creator puzzle and Maze Craze round, mission save and restore across processes, and two exit paths. Requires the MB9_12CD ISO. Full campaign unverified."
+  "links": [
+    {
+      "label": "Windows launcher and checksums",
+      "url": "https://github.com/CodaLilitari/secret-of-the-lost-city-recomp/releases/latest"
+    },
+    {
+      "label": "First steps and screenshots",
+      "url": "https://github.com/CodaLilitari/secret-of-the-lost-city-recomp/blob/main/README.md"
+    },
+    {
+      "label": "Setup, presets and saves",
+      "url": "https://github.com/CodaLilitari/secret-of-the-lost-city-recomp/blob/main/docs/launcher.md"
+    },
+    {
+      "label": "PCRecomp tests and limitations",
+      "url": "https://github.com/CodaLilitari/secret-of-the-lost-city-recomp/blob/main/docs/engineering.md"
+    }
+  ],
+  "launchers": [
+    {
+      "path": "launcher/setup.json",
+      "in": "repo"
+    }
+  ],
+  "notes": "Windows preview. One-time offline setup needs the 1997 English MB9_12CD ISO. Tested all four activity entrances, a Creature Creator puzzle, a Maze Craze round, mission save and restore across processes, and two exits. A full mission remains unverified."
 }

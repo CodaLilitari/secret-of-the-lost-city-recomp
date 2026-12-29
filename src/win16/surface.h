@@ -1,3 +1,19 @@
+#include "school_picture.h"
+
+/* GDI_STRETCHDIBITS owns this temporary host BITMAPINFO, released after
+   this blit. Only change the display palette of the indexed scene.
+   No pixel indices, guest memory, draw-to-bitmap operations or files change. */
+static void e2_light(BITMAPINFO *bi, UINT usage) {
+    if (!bi || !school_light()) return;
+    BITMAPINFOHEADER *h=&bi->bmiHeader;
+    if (h->biWidth!=640 || (h->biHeight!=480 && h->biHeight!=-480) ||
+        h->biBitCount!=8 || h->biCompression!=BI_RGB ||
+        (h->biClrUsed && h->biClrUsed!=256)) return;
+    SchoolTable output;
+    if (school_table(&output, bi, usage)!=bi)
+        memcpy(bi->bmiColors, output.colors, sizeof output.colors);
+}
+
 /* Diagnostic probe. Read only the guest's own 8-bit DIB at submission.
    No desktop, screen or other process is a source of pixels. */
 static void e2_surface(const BITMAPINFO *bi, const void *pixels, UINT usage) {
