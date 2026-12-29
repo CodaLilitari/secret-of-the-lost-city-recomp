@@ -1,0 +1,26 @@
+{
+  "$schema": "https://recomp.fyi/schema/v1.json",
+  "game": "Math Blaster Episode 2: Secret of the Lost City",
+  "system": "PC (Windows)",
+  "type": "recomp",
+  "original": {
+    "revision": "English 1.3c, Windows 3.1 (MB9_12CD ISO)",
+    "sha1": "00d9c9297338a30085a8365d8560b16ab0f7897e",
+    "crc32": "2593ce7b",
+    "size": 644298752
+  },
+  "project": "secret-of-the-lost-city-recomp",
+  "status": "in-progress",
+  "targets": [
+    "Windows"
+  ],
+  "toolchain": "pcrecomp",
+  "approach": "PCRecomp translates twelve Windows 3.1 NE modules into C. The x64 Windows host implements segmented memory, menus and PCM playback.",
+  "maintainers": [
+    {
+      "name": "Andrei Kiralv",
+      "link": "https://github.com/CodaLilitari"
+    }
+  ],
+  "notes": "Verified entry into four activities, mission save and restore across processes, and two exit paths. Requires the MB9_12CD ISO. Full campaign unverified."
+}

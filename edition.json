@@ -1,0 +1,136 @@
+{
+  "volume": "MB9_12CD",
+  "game": "Math Blaster Episode 2: Secret of the Lost City",
+  "revision": "1.3c, Windows 3.1",
+  "sector_bytes": 2048,
+  "image_bytes": 644298752,
+  "image_sha256": "34ae7f36a687d1c682c8b239961a39d9d1987068fdb0b7ea17509dade0acbbe6",
+  "files": [
+    {
+      "name": "LOSTCITY.ICO",
+      "path": "LOSTCITY/LOSTCITY.ICO",
+      "lba": 111507,
+      "size": 766,
+      "sha256": "5d79c9cabc3298d133078dd410d45cb1b3a1a6f7fc8f2b535b4925a866bf519d"
+    },
+    {
+      "name": "AMAZE.DLL",
+      "path": "LOSTCITY/WIN31/AMAZE.DLL",
+      "lba": 114439,
+      "size": 142080,
+      "sha256": "bb4ced4d37da6b427cc0a9b47c8cef88fce9d9fc7189ee0b895d954c721aff73"
+    },
+    {
+      "name": "ATLAS4.INI",
+      "path": "LOSTCITY/WIN31/ATLAS4.INI",
+      "lba": 114509,
+      "size": 205,
+      "sha256": "ddfb0758dd92aa1a649bb42fce75fd05b0fef9e714d36a64d7c020dcf1ef2748"
+    },
+    {
+      "name": "ATLASRES.DLL",
+      "path": "LOSTCITY/WIN31/ATLASRES.DLL",
+      "lba": 114510,
+      "size": 364416,
+      "sha256": "ec90fec5dcf0993dcb1675686962e46f24c425cfba80af00656bcd6baa48cdb2"
+    },
+    {
+      "name": "ATSND4.DLL",
+      "path": "LOSTCITY/WIN31/ATSND4.DLL",
+      "lba": 114688,
+      "size": 82080,
+      "sha256": "bb485f571328a37b5ac155795d506ff1f1960900f6f3072356b13a806c0f78a2"
+    },
+    {
+      "name": "CREATURE.DLL",
+      "path": "LOSTCITY/WIN31/CREATURE.DLL",
+      "lba": 114892,
+      "size": 93824,
+      "sha256": "6439990461d3f491cae4730fe14b985619ae80c68fa919ec96ec8bca0282b737"
+    },
+    {
+      "name": "DAMESSAG.DLL",
+      "path": "LOSTCITY/WIN31/DAMESSAG.DLL",
+      "lba": 114938,
+      "size": 50464,
+      "sha256": "3166ec2998b04d7aa30a3468ef2162ce6964a477e9d5689d91c3e248fea13a4f"
+    },
+    {
+      "name": "E2CD.BAP",
+      "path": "LOSTCITY/WIN31/E2CD.BAP",
+      "lba": 114978,
+      "size": 222230,
+      "sha256": "ef9b9ef65b2ee881e8627aa1db54c44ef3f146456b1b74f66520ad9a24956a88"
+    },
+    {
+      "name": "E2CD.DLL",
+      "path": "LOSTCITY/WIN31/E2CD.DLL",
+      "lba": 115087,
+      "size": 48272,
+      "sha256": "fdd42b80c9a1b01977857f4d072c799266238c84fab1cb70503bf3b6c1e0a807"
+    },
+    {
+      "name": "E2CD.RES",
+      "path": "LOSTCITY/WIN31/E2CD.RES",
+      "lba": 115111,
+      "size": 10301999,
+      "sha256": "42de01c58f267667622274b997a0ef2ef3994a84c0e141daf8c884aa2b6a0d05"
+    },
+    {
+      "name": "E2CD16.EXE",
+      "path": "LOSTCITY/WIN31/E2CD16.EXE",
+      "lba": 120142,
+      "size": 465264,
+      "sha256": "21ea5bf58dffaa9cb09b4dfe48e440bc5d7371eeeab538b00bc3b54d31e53d89"
+    },
+    {
+      "name": "E2MAINCD.DLL",
+      "path": "LOSTCITY/WIN31/E2MAINCD.DLL",
+      "lba": 120463,
+      "size": 141920,
+      "sha256": "6a34ab6a400cc29f1eef4c2cf745660c86c4040e480c4286ede9f84f495a5da1"
+    },
+    {
+      "name": "LOSTCITY.HLP",
+      "path": "LOSTCITY/WIN31/LOSTCITY.HLP",
+      "lba": 120583,
+      "size": 445268,
+      "sha256": "5cb2ad89eebd48d4e27d696b846c433b5f7df29313518a22ed3aa7a4495f4d43"
+    },
+    {
+      "name": "MAZE.DLL",
+      "path": "LOSTCITY/WIN31/MAZE.DLL",
+      "lba": 120801,
+      "size": 146813,
+      "sha256": "77bb27c2faf9ba4f9388527a508290e5de7fdfdc7f701899427ecc0ed389d8ab"
+    },
+    {
+      "name": "MBDATA.E2D",
+      "path": "LOSTCITY/WIN31/MBDATA.E2D",
+      "lba": 120873,
+      "size": 394,
+      "sha256": "538f99390bf6916dd8d46ce470813c4c886eeaf63aec722fc584f7708f39966f"
+    },
+    {
+      "name": "MENU.DLL",
+      "path": "LOSTCITY/WIN31/MENU.DLL",
+      "lba": 120874,
+      "size": 112960,
+      "sha256": "798b5e596712887c01fee370c70a18523c90d7123c2432278eed1a93ce6ffab6"
+    },
+    {
+      "name": "RKEEPER4.DLL",
+      "path": "LOSTCITY/WIN31/RKEEPER4.DLL",
+      "lba": 120930,
+      "size": 71920,
+      "sha256": "e8349d6e5631a2e4b2241638ef8a73347901f20da2b7e1b73008847510b21d90"
+    },
+    {
+      "name": "SHOOT.DLL",
+      "path": "LOSTCITY/WIN31/SHOOT.DLL",
+      "lba": 120991,
+      "size": 160591,
+      "sha256": "6943bc3e33419ce51818ffad4fb0fd7b100e73359ad24db5dcaeed9ed23ff3a1"
+    }
+  ]
+}

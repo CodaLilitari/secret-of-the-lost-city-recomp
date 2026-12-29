@@ -1,0 +1,321 @@
+--- a/runtime/win16/host/win16_impl.c
++++ b/runtime/win16/host/win16_impl.c
+@@ -437,7 +437,7 @@
+  * surfaces got a handle but no slot, and every blit naming one silently fell
+  * back to whichever surface was current. */
+ #define WING_DC_MAX    64
+-static struct { uint16_t hbm, sel; int w, h, bpp, topdown; uint8_t pal[256 * 4]; }
++static struct { uint16_t hbm, sel; uint32_t dib; int w, h, bpp, topdown; uint8_t pal[256 * 4]; }
+     g_wing[64];
+ static int g_wing_cur = -1;          /* last surface selected into any WinG DC */
+ static int g_nwing;
+@@ -541,13 +541,15 @@
+     int i = g_wdib[d].i;
+     uint32_t gst = (((uint32_t)g_wing[i].w * 8 + 31) / 32) * 4;
+     uint32_t dst = (((uint32_t)g_wdib[d].w * 8 + 31) / 32) * 4;
+-    uint8_t *g = cpu->mem + seg_off(cpu, g_wing[i].sel, 0);
++    uint8_t *g = cpu->mem + (g_wing[i].dib ? g_wing[i].dib : seg_off(cpu, g_wing[i].sel, 0));
++    if (!in) GdiFlush();
+     uint8_t *b = (uint8_t *)g_wdib[d].bits;
+     int x0 = r->left  < 0 ? 0 : r->left,  y0 = r->top    < 0 ? 0 : r->top;
+     int x1 = r->right  > g_wdib[d].w ? g_wdib[d].w : r->right;
+     int y1 = r->bottom > g_wdib[d].h ? g_wdib[d].h : r->bottom;
+     for (int y = y0; y < y1; y++) {
+-        uint8_t *gp = g + (uint32_t)y * gst + x0;
++        int row = g_wing[i].dib && !g_wing[i].topdown ? g_wing[i].h - 1 - y : y;
++        uint8_t *gp = g + (uint32_t)row * gst + x0;
+         uint8_t *bp = b + (uint32_t)y * dst + x0;
+         if (x1 > x0) memcpy(in ? bp : gp, in ? gp : bp, (size_t)(x1 - x0));
+     }
+@@ -592,6 +594,11 @@
+     if (d < 0 || d >= WING_DC_MAX) return 0;
+     wing_unbind(d);
+     if (g_wdib[d].dc) { DeleteDC(g_wdib[d].dc); g_wdib[d].dc = NULL; }
++    int i = wing_index_of(g_wingdc_sel[d]);
++    if (i >= 0 && g_wing[i].dib) {
++        memset(&g_wing[i], 0, sizeof g_wing[i]);
++        if (g_wing_cur == i) g_wing_cur = -1;
++    }
+     g_wingdc_sel[d] = 0; g_wingdc_used[d] = 0;
+     return 1;
+ }
+@@ -2249,6 +2256,10 @@
+ /* Map a guest DOS path to a host path under RECOMP_DATA_DIR. */
+ static int map_guest_path(const char *g, char *host, int hostsz) {
+     if (!g[0]) return 0;
++    if (!_stricmp(g, "C:\\E2\\") || !_stricmp(g, "C:\\E2")) {
++        snprintf(host, hostsz, "%s", DATA_DIR);
++        return 1;
++    }
+     /* A relative path is relative to the guest's current directory, which is
+      * the install directory: Bermuda Syndrome runs from BERMUDA\SCN and opens
+      * "_01.SCN" bare and its art as "..\MENU\MENU1.WGP". Make it absolute
+@@ -2708,7 +2719,9 @@
+     if (fnseg) read_asciiz(cpu, fnseg, fnoff, file, sizeof file);
+ 
+     char host[320];
+-    ini_resolve(file, app, key, host, sizeof host);
++    /* A write must go to the requested local file even on first use. */
++    if (file[0]) ini_host_path(file, host, sizeof host);
++    else snprintf(host, sizeof host, "%s/%s",DATA_DIR, RECOMP_WIN_INI);
+     /* A NULL key erases the whole section, a NULL value erases the key --
+        both are how Win16 callers clear state, so pass the nulls through. */
+     BOOL ok = WritePrivateProfileStringA(apseg ? app : NULL,
+--- a/runtime/win16/host/win32_backend.c
++++ b/runtime/win16/host/win32_backend.c
+@@ -223,11 +223,15 @@
+  * fail creation, so we DefWindowProc them. Runtime messages (paint, timers,
+  * input, command) are forwarded to the guest WNDPROC. */
+ static int forward_to_guest(UINT msg) {
++    /* Host menu drawing messages carry native pointers. */
++    if (msg >= 0x0090 && msg <= 0x0095) return 0;
+     if (getenv("RECOMP_NO_WNDPROC")) return 0;   /* diagnostic: never call guest */
+     switch (msg) {
+         case WM_NCCREATE: case WM_CREATE: case WM_NCCALCSIZE:
+         case WM_GETMINMAXINFO: case WM_NCDESTROY: case WM_DESTROY:
+         case WM_WINDOWPOSCHANGING: case WM_WINDOWPOSCHANGED:
++        case WM_STYLECHANGING: case WM_STYLECHANGED:
++        case WM_SETTEXT: case WM_GETTEXT: case WM_GETTEXTLENGTH:
+         case WM_GETICON: case WM_NCPAINT: case WM_NCACTIVATE:
+             return 0;
+         default:
+@@ -449,6 +453,13 @@
+ }
+ 
+ static LRESULT CALLBACK host_wndproc(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lParam) {
++    if (msg>=WM_MOUSEMOVE && msg<=WM_LBUTTONUP && getenv("E2_TEST")) {
++        POINT pt = {(short)LOWORD(lParam),(short)HIWORD(lParam)};
++        ClientToScreen(hWnd,&pt);
++        g_sim_on=1; g_sim_x=pt.x; g_sim_y=pt.y;
++        g_sim_btn=(wParam&MK_LBUTTON)!=0;
++        if (msg!=WM_MOUSEMOVE) fprintf(stderr,"[sim] point %d,%d down=%d\n",(int)pt.x,(int)pt.y,(int)g_sim_btn);
++    }
+     LRESULT nr;
+     if (recomp_game.real_windows && native_notify(hWnd, msg, wParam, lParam, &nr)) return nr;
+     if (hWnd == g_main_hwnd && frame_deaf(msg, wParam)) return 0;
+@@ -505,6 +516,10 @@
+                     hWnd == g_screen_hwnd ? "(overlay child)" : "(other)");
+     }
+     /* A dialog has no guest backdrop to show: let its class brush fill it. */
++    if (msg==WM_CLOSE && is_dialog(hWnd) && GetDlgItem(hWnd,1009) && GetDlgItem(hWnd,IDCANCEL)) {
++        SendMessageA(GetDlgItem(hWnd,IDCANCEL),BM_CLICK,0,0);
++        return 0;
++    }
+     if (msg == WM_ERASEBKGND && is_dialog(hWnd)) return DefWindowProc(hWnd, msg, wParam, lParam);
+     if (msg == WM_ERASEBKGND) return 1;
+     /* RECOMP_LOG_CMD: every WM_COMMAND the engine dispatches to itself, with the
+@@ -561,11 +576,16 @@
+             glp = (uint32_t)HIWORD(wParam) | (uint32_t)put_hmenu((HMENU)lParam) << 16;
+         LRESULT gr = call_guest_wndproc(pseg, poff, gh, (uint16_t)msg,
+                                         (uint16_t)wParam, glp);
+-        /* The engine runs a shutdown chain on WM_CLOSE but never calls
+-           DestroyWindow or PostQuitMessage, so the window stayed up and the
+-           title-bar X did nothing. Let the guest run (it saves the pet), then
+-           apply the default: destroy the window. */
+-        if (msg == WM_CLOSE) return DefWindowProc(hWnd, msg, wParam, lParam);
++        /* Atlas leaves the covered backdrop dirty. Prevent an endless
++           stream of WM_PAINT messages from starving the scene's idle loop. */
++        if (msg == WM_PAINT && IsWindow(hWnd)) {
++            if (is_dialog(hWnd) && !gr) return DefWindowProc(hWnd,msg,wParam,lParam);
++            char cls[64];
++            if (GetClassNameA(hWnd, cls, sizeof cls) && (!strcmp(cls, "DaDesktopWindow") || !strcmp(cls, "DaSceneWindow")))
++                ValidateRect(hWnd, NULL);
++        }
++        /* Lost City paints a confirmation inside the scene and quits itself
++           after saving. Leave its window alive while that choice is pending. */
+         return gr;
+     }
+     return DefWindowProc(hWnd, msg, wParam, lParam);
+@@ -653,7 +673,8 @@
+     int w = (int16_t)b_a16(cpu, 12), h = (int16_t)b_a16(cpu, 10);
+     HWND parent = get_hwnd(b_a16(cpu, 8));
+ 
+-    char cname[64] = "", title[128] = "Catz (recomp)";
++    char cname[64] = "", title[128] = "";
++    if (recomp_game.title) snprintf(title, sizeof title, "%s", recomp_game.title);
+     if (cseg) b_asciiz(cpu, cseg, coff, cname, sizeof cname);
+     if (tseg) b_asciiz(cpu, tseg, toff, title, sizeof title);
+ 
+@@ -698,8 +719,22 @@
+         h = RECOMP_SCREEN_H;
+     }
+ 
++    /* Atlas creates its menu first. It is not the origin of the 640x480 canvas.
++       Keep the scene's client in game coordinates even after a window move. */
++    int lost_city_scene = !strcmp(hostcls, "DaSceneWindow");
++    if (lost_city_scene) {
++        RECT r = {0, 0, 640, 480}, desktop;
++        style = (style & WS_VISIBLE) | WS_CAPTION | WS_SYSMENU | WS_MINIMIZEBOX | WS_CLIPCHILDREN;
++        AdjustWindowRect(&r, style, FALSE);
++        w=r.right-r.left; h=r.bottom-r.top;
++        if (SystemParametersInfoA(SPI_GETWORKAREA,0,&desktop,0)) {
++            x = desktop.left + max(0,(desktop.right-desktop.left-w)/2);
++            y = desktop.top + max(0,(desktop.bottom-desktop.top-h)/2);
++        }
++    }
+     HWND hw = CreateWindowExA(0, hostcls, title, (DWORD)style, x, y, w, h,
+                               parent, NULL, GetModuleHandle(NULL), NULL);
++    if (hw && lost_city_scene) g_screen_hwnd = hw;
+     uint16_t gh = hw ? put_hwnd(hw) : 0;
+     if (gh) memset(g_wextra[gh], 0, sizeof g_wextra[gh]);   /* the handle may have had another window */
+     if (hw && as_child && recomp_game.real_windows) {
+@@ -840,6 +875,9 @@
+        wants to paint the bare desktop instead. We have repurposed exactly that
+        window as the pet's screen (GetDC(NULL) returns its DC), so keeping the
+        pet indoors means keeping it shown. Everything else is honoured. */
++    char cls[64];
++    if (h && GetClassNameA(h, cls, sizeof cls) && !strcmp(cls, "DaDesktopWindow"))
++        cmd = SW_HIDE;
+     if (h && h == g_screen_hwnd && cmd == SW_HIDE && !getenv("RECOMP_DESKTOP"))
+         cmd = SW_SHOWNA;                  /* show it, but do not steal focus */
+     /* Maximized means the screen the game was told about (GetSystemMetrics:
+@@ -2072,10 +2110,11 @@
+     if (rc.right - rc.left < 16 || rc.bottom - rc.top < 16) { rc.right = 470; rc.bottom = 370; }
+ 
+     const char *hostcls = g_ncls ? g_cls[0].name : fallback_class();
+-    HWND h = CreateWindowExA(0, hostcls, "Catz", WS_OVERLAPPEDWINDOW,
++    HWND owner = g_screen_hwnd && IsWindow(g_screen_hwnd) ? g_screen_hwnd : parent;
++    HWND h = CreateWindowExA(0, hostcls, "Secret of the Lost City", WS_OVERLAPPEDWINDOW,
+                              CW_USEDEFAULT, CW_USEDEFAULT,
+                              rc.right - rc.left, rc.bottom - rc.top,
+-                             NULL, NULL, GetModuleHandle(NULL), NULL);
++                             owner, NULL, GetModuleHandle(NULL), NULL);
+     if (h) {
+         int tw = 0, th = 0;
+         char cap[128] = "";
+@@ -2098,9 +2137,19 @@
+             (int)(rc.right - rc.left), (int)(rc.bottom - rc.top));
+ 
+     if (h) {
++        RECT frame, box;
++        if (owner && GetWindowRect(owner,&frame) && GetWindowRect(h,&box)) {
++            SetWindowPos(h, NULL, frame.left+(frame.right-frame.left-box.right+box.left)/2,
++                         frame.top+(frame.bottom-frame.top-box.bottom+box.top)/2,
++                         0,0,SWP_NOSIZE|SWP_NOZORDER|SWP_NOACTIVATE);
++        }
++        BOOL restore = owner && IsWindowEnabled(owner);
++        if (restore) EnableWindow(owner, FALSE);
+         ShowWindow(h, SW_SHOW);
+         /* WM_INITDIALOG is what the engine hangs its whole setup off. */
+         call_guest_wndproc(pseg, poff, gh, 0x0110, gh, param);
++        HWND user = GetDlgItem(h,1009);
++        if (user && GetActiveWindow()==h) SetFocus(user);
+         UpdateWindow(h);
+         /* Bring-up knob: with no dialog controls nothing can press a button, so
+            RECOMP_DLG_RESULT lets a run answer every dialog with one code and walk
+@@ -2128,13 +2177,27 @@
+             }
+         }
+         MSG m;
+-        while (!g_dlg_ended[d] && GetMessageA(&m, NULL, 0, 0)) {
++        while (!g_dlg_ended[d] && GetMessageA(&m, NULL, 0, 0)>0) {
++            if (user && m.message==WM_KEYDOWN && (m.hwnd==h || IsChild(h,m.hwnd))) {
++                if (m.wParam==VK_RETURN || m.wParam==VK_ESCAPE) {
++                    HWND b=GetDlgItem(h,m.wParam==VK_RETURN ? IDOK : IDCANCEL);
++                    if (b && IsWindowEnabled(b)) SendMessageA(b,BM_CLICK,0,0);
++                    continue;
++                }
++                if (m.wParam==VK_TAB) {
++                    HWND next=GetNextDlgTabItem(h,GetFocus(),GetKeyState(VK_SHIFT)<0);
++                    if (next) SetFocus(next);
++                    continue;
++                }
++            }
+             TranslateMessage(&m);
+             DispatchMessageA(&m);
+         }
+         fprintf(stderr, "[win32] dialog loop exit: ended=%d (0 means WM_QUIT)\n",
+                 g_dlg_ended[d]);
++        if (restore && IsWindow(owner)) EnableWindow(owner, TRUE);
+         DestroyWindow(h);
++        if (restore && IsWindow(owner)) SetFocus(owner);
+     }
+     g_dlg_depth--;
+     cpu->ax = h ? g_dlg_result[d] : 0;
+@@ -2303,7 +2366,9 @@
+     b_ret(cpu, 10);   /* lpMsg(4)+hWnd(2)+min(2)+max(2) */
+ }
+ 
++extern void e2_wave_poll(CPU *);
+ void USER_PEEKMESSAGE(CPU *cpu) {
++    e2_wave_poll(cpu);
+     /* PeekMessage(lpMsg@8/10, hWnd@6, wMsgFilterMin@4, wMsgFilterMax@2,
+      * wRemoveMsg@0). Both filters were being dropped -- every call passed
+      * (NULL, 0, 0) and so returned whatever was at the head of the queue.
+@@ -2319,6 +2384,10 @@
+     MSG m;
+     BOOL r = PeekMessageA(&m, filt, lo, hi, wRemove ? PM_REMOVE : PM_NOREMOVE);
+     if (r) write_msg(cpu, mseg, moff, &m);
++    else if (!filt && !lo && !hi) {
++        /* The game spins on its clock between events. Yield on an empty queue. */
++        MsgWaitForMultipleObjects(0,NULL,FALSE,1,QS_ALLINPUT);
++    }
+     /* RECOMP_LOG_INPUT: the keys and clicks the game's own loop takes. */
+     if (r && wRemove && getenv("RECOMP_LOG_INPUT") &&
+         ((m.message >= WM_KEYFIRST && m.message <= WM_KEYLAST) || (m.message >= WM_MOUSEFIRST && m.message <= WM_MOUSELAST)))
+@@ -2691,6 +2760,12 @@
+ int w32_client_rect(uint16_t g, RECT *r) { HWND h = get_hwnd(g); return h && GetClientRect(h, r); }
+ int w32_window_rect(uint16_t g, RECT *r) {
+     HWND h = get_hwnd(g);
++    /* The Windows frame and menu are entirely outside the guest's 640x480
++       desktop. Atlas subtracts this rect again when hit testing. */
++    if (h && (h == g_screen_hwnd || h == GetDesktopWindow())) {
++        SetRect(r,0,0,640,480);
++        return 1;
++    }
+     if (!h || !GetWindowRect(h, r)) return 0;
+     POINT o = vscreen_origin();
+     OffsetRect(r, -o.x, -o.y);
+@@ -2871,11 +2946,21 @@
+    succeed and GetSubMenu is never 0. */
+ void USER_DESTROYMENU(CPU *cpu)     { HMENU m = get_hmenu(b_a16(cpu, 0)); cpu->ax = (uint16_t)(m ? DestroyMenu(m) : 1); b_ret(cpu, 2); }
+ void USER_GETMENU(CPU *cpu)         { HWND h = get_hwnd(b_a16(cpu, 0)); cpu->ax = h ? put_hmenu(GetMenu(h)) : 0; b_ret(cpu, 2); }
++static void e2_restore_canvas(HWND h) {
++    RECT r, c;
++    if (h && h == g_screen_hwnd && GetClientRect(h,&c) && GetWindowRect(h,&r)
++        && (c.right != 640 || c.bottom != 480) && !IsIconic(h)) {
++        /* Count actual menu rows, which vary with the Windows font and DPI. */
++        SetWindowPos(h,NULL,0,0,r.right-r.left+640-c.right,r.bottom-r.top+480-c.bottom,
++                     SWP_NOMOVE|SWP_NOZORDER|SWP_NOACTIVATE);
++    }
++}
+ void USER_SETMENU(CPU *cpu) {                   /* (hwnd@2, hmenu@0) */
+     HWND h = get_hwnd(b_a16(cpu, 2));
+     RECT c = { 0 };
+     if (h) GetClientRect(h, &c);
+     cpu->ax = (uint16_t)(h && SetMenu(h, get_hmenu(b_a16(cpu, 0))));
++    e2_restore_canvas(h);
+     /* A frame the runtime sized to the virtual screen keeps that client area:
+        SimAnt maximizes, lays its children over 640x480, then adds ANTMENU. */
+     if (h && h == g_vmax_hwnd) {
+@@ -2887,7 +2972,7 @@
+     }
+     b_ret(cpu, 4);
+ }
+-void USER_DRAWMENUBAR(CPU *cpu)     { HWND h = get_hwnd(b_a16(cpu, 0)); if (h) DrawMenuBar(h); b_ret(cpu, 2); }
++void USER_DRAWMENUBAR(CPU *cpu)     { HWND h = get_hwnd(b_a16(cpu, 0)); if (h) DrawMenuBar(h); e2_restore_canvas(h); b_ret(cpu, 2); }
+ void USER_GETSUBMENU(CPU *cpu) {                /* (hmenu@2, pos@0) */
+     HMENU m = get_hmenu(b_a16(cpu, 2));
+     cpu->ax = m ? put_hmenu(GetSubMenu(m, (int16_t)b_a16(cpu, 0))) : put_hmenu(CreatePopupMenu());
+@@ -3202,6 +3287,7 @@
+ 
+ /* StretchDIBits(hdc@30, xD@28, yD@26, wD@24, hD@22, xS@20, yS@18, wS@16, hS@14,
+                  lpBits@10/12, lpbmi@6/8, usage@4, rop@0/2) */
++#include "win16/surface.h"
+ void GDI_STRETCHDIBITS(CPU *cpu) {
+     uint16_t g = b_a16(cpu, 30);
+     int xd = (int16_t)b_a16(cpu, 28), yd = (int16_t)b_a16(cpu, 26);
+@@ -3216,6 +3302,7 @@
+         BITMAPINFO *rgb = recomp_pal_colors_bmi(bi);
+         if (rgb) { free(bi); bi = rgb; usage = DIB_RGB_COLORS; }
+     }
++    e2_surface(bi, bits, usage);
+     if (getenv("RECOMP_LOG_DIB")) { static int k; if (k++ < 60)
+         fprintf(stderr, "[dib] StretchDIBits hdc=%u %dx%d->(%d,%d %dx%d) src(%d,%d) bpp=%d usage=%u rop=%08lX\n",
+                 g, ws, hs, xd, yd, wd, hd, xs, ys, bi ? bi->bmiHeader.biBitCount : 0, usage, (unsigned long)rop); }
+@@ -3759,3 +3846,5 @@
+ /* The x87 emulator's control entry (function in BX). The lifted code computes
+    on the host's FPU: there is nothing to set up, reset or take down. */
+ void WIN87EM___FPMATH(CPU *cpu) { cpu->ax = 0; b_ret(cpu, 0); }
++
++#include "win16/window.c"
