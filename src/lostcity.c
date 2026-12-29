@@ -12,6 +12,10 @@ int e2_testing;
 void e2_observe(uint16_t seg, uint16_t off) {
     static int previous;
     const char *which;
+    if (seg == 16 && off == 0x1DB6) {
+        fprintf(stderr,"[guest] MENU 16:1DB6\n");
+        return;
+    }
     switch(seg) {
         case 22: which="CREATURE"; break;
         case 27: which="MAZE"; break;

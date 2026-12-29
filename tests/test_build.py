@@ -32,6 +32,18 @@ class Disc(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "56EE"):
             build.validate_ops(valid.replace("seg052_56EE", "seg052_56E0"))
 
+    def test_every_library_numeric_entry_is_callable(self):
+        keys = [(seg, base + v - build.OPS[0])
+                for seg, base in build.NUMERIC_TABLES.items() for v in build.OPS]
+        self.assertEqual(len(set(keys)), 140)
+        self.assertIn((16, 0x1DB6), keys)
+        valid = "\n".join(f"    {{0x{seg:04X}{addr:04X}u, seg{seg:03d}_{addr:04X}}},"
+                          for seg, addr in keys)
+        build.validate_tables(valid)
+        for key in ("seg016_1DB6", "seg042_20F4", "seg052_54FE"):
+            with self.subTest(key=key), self.assertRaisesRegex(ValueError, key):
+                build.validate_tables(valid.replace(key, "wrong_target"))
+
     def test_startup_returns_only_to_the_verified_caller(self):
         jump = "dispatch_far(cpu, _s, _o); return; } /* jmp far word ds:[0x3A3C] */"
         source = "push16(cpu, 0x00A7); /* pop word ds:[0x3A3C] */ " + jump

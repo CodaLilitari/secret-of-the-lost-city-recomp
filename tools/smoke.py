@@ -86,7 +86,8 @@ def main():
         evidence = {"sha256": sha(sandbox / "LostCity.exe"), "activity_callbacks": ACTIVITIES}
         for label, actions, ms in (("save", PLAY, 39000), ("restore", RESTORE, 17000)):
             print("Testing", label, flush=True)
-            env = dict(child_env(), E2_CLICK="1", E2_SCRIPT=actions, RECOMP_STUB_HITS="1")
+            env = dict(child_env(), E2_CLICK="1", E2_SCRIPT=actions, RECOMP_STUB_HITS="1",
+                       RECOMP_DISPATCH_STRICT="1")
             log = checks / (label + ".log")
             with log.open("xb") as stream:
                 result = subprocess.run([sandbox / "driver.exe", str(ms)], cwd=sandbox, env=env,

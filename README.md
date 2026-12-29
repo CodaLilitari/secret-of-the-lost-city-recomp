@@ -14,8 +14,13 @@ the writable `play\game` directory before replacing an installation.
 **Development build.** The Windows test enters Number Hunt, Positron
 Splash, Maze Craze and Creature Creator, returns to the city, saves a
 mission and restores it in a new process. It also checks File → Exit
-and the window close button. This is a functional checkpoint. We have
-yet to complete every activity and the full mission.
+and the window close button. A separate test finished a Creature Creator
+puzzle and a Maze Craze round. A full mission remains unverified.
+
+Tip for Creature Creator · Pick one feature in each of the four rows,
+click the finished creature in the tube, then click an empty square.
+Count the arrows between each pair to see how many features must change.
+Choose **Done** when the grid is full.
 
 For independent native practice, open `play\game\E2CD.BAP` in OpenAtlasEngine.
 Keep the RES and `MBDATA.E2D` beside it. Opening the original ISO there

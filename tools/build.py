@@ -20,7 +20,7 @@ PATCHES = ("01-ne-selector.patch", "02-global-handle.patch",
            "03-openfile-parse.patch", "04-task-command-line.patch",
            "05-ne-named-imports.patch", "06-ne-near-return-width.patch",
            "07-ne-huge-arithmetic.patch", "08-getmessage-quit.patch",
-           "09-city-host.patch")
+           "09-city-host.patch", "10-ne-call-tables.patch")
 TOOLKIT = (
     "LICENSE", "NOTICE", "runtime/win16", "runtime/recomp16",
     "tools/__init__.py", "tools/ne", "tools/lift", "tools/disasm",
@@ -112,10 +112,23 @@ def make_ini(game):
         ini.write(base)
 
 
-# E2CD16.EXE (module ATLAS4R), DGROUP:39E2. Indirect near calls use
-# these 14 numeric routines. Two need explicit entry points in seeds.json.
+# E2CD16.EXE (module ATLAS4R), DGROUP:39E2. Nine companion libraries
+# use copies of the same 14 routines with different code segment bases.
 OPS = (0x5506, 0x581B, 0x54FE, 0x57F8, 0x54FC, 0x57F6, 0x5668,
        0x5A21, 0x56EE, 0x5A84, 0x56EC, 0x5A82, 0x5457, 0x54AA)
+NUMERIC_TABLES = {
+    1: 0x48EA, 6: 0x4210, 16: 0x1BCE, 21: 0x33F4, 26: 0x2DC6,
+    31: 0x2B24, 36: 0x2BEC, 42: 0x1B76, 47: 0x2686, 52: 0x5506,
+}
+
+
+def validate_tables(text):
+    for seg, base in NUMERIC_TABLES.items():
+        for v in OPS:
+            addr = base + v - OPS[0]
+            symbol = f"seg{seg:03d}_{addr:04X}"
+            require(f"{{0x{seg:04X}{addr:04X}u, {symbol}}}," in text,
+                    f"Missing numeric dispatch {symbol}")
 
 
 def validate_ops(text):
@@ -163,6 +176,7 @@ def prepare_toolkit(checkout, work, patches=PATCHES):
     with (kit / "runtime/win16/host/win16_impl.c").open("a", encoding="utf-8", newline="\n") as f:
         f.write('\n/* Lost City host additions. */\n#include "win16/heap16.c"\n')
     run([sys.executable, "-B", kit / "tools/ne/test_ne_link.py"], kit, log=work / "names.log")
+    run([sys.executable, "-B", kit / "tools/ne/test_ne_call_table.py"], kit, log=work / "tables.log")
     run([sys.executable, "-B", kit / "tools/lift/test_ne_call_width.py"], kit, log=work / "returns.log")
     run([sys.executable, "-B", kit / "tools/lift/test_ne_huge_arithmetic.py"], kit, log=work / "huge.log")
     return kit
@@ -259,7 +273,9 @@ def lift_game(kit, work, play):
     require(b"0 unresolved stubs (" in log and b"259 imports across 10 modules" in log,
             "Unexpected NE link coverage")
     dispatch = lift / "src/_dispatch.c"
-    dispatch.write_text(dispatch_table(dispatch.read_text(encoding="utf-8")), encoding="utf-8", newline="\n")
+    table = dispatch_table(dispatch.read_text(encoding="utf-8"))
+    validate_tables(table)
+    dispatch.write_text(table, encoding="utf-8", newline="\n")
     seg = lift / "src/seg052.c"
     validate_ops(seg.read_text(encoding="utf-8"))
     seg.write_text(crt_return(seg.read_text(encoding="utf-8")), encoding="utf-8", newline="\n")
